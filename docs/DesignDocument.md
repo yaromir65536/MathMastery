@@ -60,6 +60,33 @@ When researching, I will make research to understand the requirements of my webs
 | What makes a learning interface clear, accessible, and easy to navigate? | Helps me design interfaces that learners can use with no difficulty. |
 | How can I keep user accounts safe? | Helps me prevent unauthorised access and protect user data. |
 
+## Technical Approach
+
+I want to build MathMastery without depending on cloud services or ready-made backends. Every part of the website, including the server, the database and the login system, will be written by me, so I understand how it all works. It also means the project does not rely on any outside company's accounts or pricing.
+
+I will only use tools that already come with a standard Mac, so nothing needs to be installed:
+
+| Part | Tool | What it does |
+|---|---|---|
+| Web pages | HTML, CSS and JavaScript (no frameworks) | What the user sees and clicks on: topics, exercises, results |
+| Server | Python 3 (built-in `http.server` module) | Sends the pages to the browser and answers requests such as "save this answer" or "give me the exercises for Algebra" |
+| Database | SQLite (built into Python) | Stores users, topics, exercises and every answer in one file |
+| Account security | Python's built-in `hashlib` and `secrets` modules | Passwords are never stored as plain text, only as salted hashes. Logged-in users get a random session token |
+
+The database will have five tables:
+
+| Table | What it stores |
+|---|---|
+| users | name, email, password hash, role (student or admin) |
+| sessions | who is logged in: a hash of each login token and when it expires |
+| topics | topic name, description and order |
+| exercises | topic, difficulty (easy, medium, hard), question, answer and answer options |
+| attempts | which user answered which exercise, whether it was correct and when |
+
+The server checks every request. Students can only see and save their own results, and only users with the admin role can add or change topics and exercises.
+
+To make the website available online, the same Python program will run on a computer connected to the internet, and my domain will point to it.
+
 ## Success Criteria
 
 I've picked these success criteria as they cover the key bits of what my website needs to do. Users obviously need to be able to get to the site and have a range of maths exercises to work through. They should be able to view their results and have some idea of what they need to work on. The managers will need an admin area so they can add and edit exercises as required. They also need to be able to add new topics so that the site can continue to develop.

@@ -588,6 +588,67 @@ main {
 }
 
 /* ---------------------------------------------------------------------
+   Login and Sign Up
+   --------------------------------------------------------------------- */
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.auth-form h2 {
+    margin-bottom: 4px;
+}
+
+.auth-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 800;
+}
+
+.auth-form input {
+    padding: 12px 14px;
+    border: 3px solid var(--blue-soft);
+    border-radius: 12px;
+    font: inherit;
+    color: var(--ink);
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: var(--blue);
+}
+
+.hint {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.9rem;
+}
+
+.form-error {
+    min-height: 1.5em;
+    color: var(--red);
+    font-weight: 700;
+}
+
+code {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--blue-soft);
+    color: var(--ink);
+    font-family: ui-monospace, Menlo, monospace;
+}
+
+/* ---------------------------------------------------------------------
    Phones
    --------------------------------------------------------------------- */
 
