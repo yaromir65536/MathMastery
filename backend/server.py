@@ -34,7 +34,13 @@ import security
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
 
 QUIZ_LENGTH = 5
-XP_PER_CORRECT = 10
+
+# Harder levels are worth more. Keep in step with LEVELS in public/js/api.js.
+XP_PER_CORRECT = {1: 10, 2: 20, 3: 30}   # Easy, Medium, Hard
+
+# Like Duolingo: each topic is a path Easy -> Medium -> Hard. A level is
+# complete after this many correct answers, which unlocks the next one.
+LEVEL_GOAL = 10
 SESSION_DAYS = 30
 MAX_BODY_BYTES = 10_000
 COOKIE_NAME = "session"
@@ -53,6 +59,40 @@ class ApiError(Exception):
         super().__init__(message)
         self.status = status
         self.message = message
+
+
+def topic_levels(user_id):
+    """Each topic's path for one user: {topic_id: [Easy, Medium, Hard]}.
+
+    Each level says how many questions are right so far, whether it's
+    complete, and whether it's unlocked (Easy always is; the others
+    unlock when the level before them is complete).
+    """
+    counts = {}
+    for row in database.progress_by_level(user_id):
+        counts[(row["topic_id"], row["difficulty"])] = row
+
+    paths = {}
+    for topic in database.list_topics():
+        levels = []
+        previous_complete = True
+        for difficulty in (1, 2, 3):
+            row = counts.get((topic["id"], difficulty))
+            correct = row["correct"] if row else 0
+            answered = row["answered"] if row else 0
+            complete = correct >= LEVEL_GOAL
+            levels.append({
+                "difficulty": difficulty,
+                "xpPerCorrect": XP_PER_CORRECT[difficulty],
+                "answered": answered,
+                "correct": correct,
+                "goal": LEVEL_GOAL,
+                "complete": complete,
+                "unlocked": previous_complete,
+            })
+            previous_complete = complete
+        paths[topic["id"]] = levels
+    return paths
 
 
 def public_user(user):
@@ -241,6 +281,14 @@ class Handler(SimpleHTTPRequestHandler):
         if difficulty not in (1, 2, 3):
             raise ApiError(400, "Difficulty must be 1, 2 or 3.")
 
+        # Quizzes are for logged-in learners, and only on unlocked levels.
+        user = self.require_user()
+        levels = topic_levels(user["id"]).get(topic_id)
+        if levels is None:
+            raise ApiError(404, "That topic doesn't exist.")
+        if not levels[difficulty - 1]["unlocked"]:
+            raise ApiError(403, "This level is locked. Complete the level before it first.")
+
         rows = database.random_exercises(topic_id, difficulty, QUIZ_LENGTH)
 
         exercises = []
@@ -259,6 +307,7 @@ class Handler(SimpleHTTPRequestHandler):
         return 200, {"exercises": exercises}
 
     def api_answer(self):
+        user = self.require_user()
         data = self.read_json()
         given = str(data.get("answer", ""))[:100]
         try:
@@ -281,16 +330,13 @@ class Handler(SimpleHTTPRequestHandler):
                     correct_answer = option
                     break
 
-        # Only logged-in users have their answers saved.
-        user = self.current_user()
-        if user:
-            database.save_attempt(user["id"], exercise, correct)
+        database.save_attempt(user["id"], exercise, correct)
 
         return 200, {
             "correct": correct,
             "correctAnswer": correct_answer,
-            "xp": XP_PER_CORRECT if correct else 0,
-            "saved": user is not None,
+            "xp": XP_PER_CORRECT[exercise["difficulty"]] if correct else 0,
+            "saved": True,
         }
 
     # ----- Progress -----------------------------------------------------
@@ -298,16 +344,21 @@ class Handler(SimpleHTTPRequestHandler):
     def api_progress(self):
         user = self.require_user()
         topics = database.progress_by_topic(user["id"])
+        paths = topic_levels(user["id"])
 
+        xp = 0
         for topic in topics:
             topic["accuracy"] = (
                 round(topic["correct"] * 100 / topic["answered"]) if topic["answered"] else None
             )
+            topic["levels"] = paths[topic["id"]]
+            xp += sum(level["correct"] * level["xpPerCorrect"] for level in topic["levels"])
 
         answered = sum(t["answered"] for t in topics)
         correct = sum(t["correct"] for t in topics)
         return 200, {
-            "xp": correct * XP_PER_CORRECT,
+            "xp": xp,
+            "levelGoal": LEVEL_GOAL,
             "answered": answered,
             "correct": correct,
             "topicsStarted": sum(1 for t in topics if t["answered"] > 0),

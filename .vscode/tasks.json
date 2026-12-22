@@ -1,0 +1,16 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            // Starts the Python server that Live Server sends /api requests to.
+            // Run it with Terminal > Run Task... > "Start MathsMastery server".
+            "label": "Start MathsMastery server",
+            "type": "shell",
+            "command": "python3 backend/server.py",
+            "options": { "cwd": "${workspaceFolder}" },
+            "isBackground": true,
+            "problemMatcher": [],
+            "runOptions": { "runOn": "folderOpen" }
+        }
+    ]
+}

@@ -14,6 +14,20 @@ const app = document.getElementById("app");
 // Things we load once when the site opens.
 let currentUser = null;   // null = not logged in
 let topics = [];
+let serverOffline = false; // true = the Python server didn't answer
+
+// Used when the server can't be reached, so the home page can still show
+// the topics. Keep in step with "topics" in backend/seed.json.
+const BUILT_IN_TOPICS = [
+    { id: "arithmetic", name: "Arithmetic", icon: "+",
+      description: "Adding, subtracting, multiplying, dividing, fractions and percentages." },
+    { id: "algebra", name: "Algebra", icon: "x",
+      description: "Letters that stand for numbers: substitute, simplify and expand." },
+    { id: "equations", name: "Equations", icon: "=",
+      description: "Find the missing number that makes both sides equal." },
+    { id: "trigonometry", name: "Trigonometry", icon: "△",
+      description: "Angles, right-angled triangles, Pythagoras and SOHCAHTOA." }
+];
 
 
 // ---------------------------------------------------------------------
@@ -48,7 +62,27 @@ function draw(myPage, html) {
     return true;
 }
 
+// How to start the server, shown when it can't be reached.
+const START_SERVER_HTML = `
+    <p>In VS Code choose <strong>Terminal › Run Task… › Start MathsMastery server</strong>,
+       or in Terminal, from the MathsMastery folder, run:</p>
+    <p><code>python3 backend/server.py</code></p>
+    <p>Then reload this page.</p>
+`;
+
 function errorHtml(error) {
+    if (error.offline) {
+        return `
+            <section class="section narrow">
+                <div class="card center">
+                    <h1>The server isn't running</h1>
+                    <p>Quizzes, accounts and progress need the MathsMastery server.</p>
+                    ${START_SERVER_HTML}
+                    <a class="button" href="#/">Back to home</a>
+                </div>
+            </section>
+        `;
+    }
     return `
         <section class="section narrow">
             <div class="card center">
@@ -82,19 +116,107 @@ async function loadProgress() {
     return currentUser ? api("GET", "/api/progress") : null;
 }
 
-function topicCardsHtml(progress) {
-    return topics.map(topic => {
-        let statText = "Log in to track your progress";
-        if (progress) {
-            const stats = progress.topics.find(t => t.id === topic.id);
-            statText = stats && stats.accuracy !== null
-                ? `${stats.accuracy}% correct`
-                : "Not started yet";
+// Quizzes need an account (that's where XP and unlocked levels live).
+// Returns true if someone is logged in. If not, remembers where they
+// were going and sends them to the login page.
+function requireLogin(myPage) {
+    if (currentUser) {
+        return true;
+    }
+    if (serverOffline) {
+        // Logging in can't work without the server, so explain that instead.
+        const error = new Error("Can't reach the MathsMastery server. Is it running?");
+        error.offline = true;
+        draw(myPage, errorHtml(error));
+        return false;
+    }
+    sessionStorage.setItem("afterLogin", location.hash);
+    location.hash = "#/login";
+    return false;
+}
+
+// The levels of one topic from /api/progress, or null if logged out.
+function levelsFor(progress, topicId) {
+    if (!progress) {
+        return null;
+    }
+    const stats = progress.topics.find(t => t.id === topicId);
+    return stats ? stats.levels : null;
+}
+
+// The level someone is working on: the first unlocked one that isn't
+// complete yet. null means every level is complete.
+function currentLevel(levels) {
+    return levels.find(level => level.unlocked && !level.complete) || null;
+}
+
+// A topic's path: Easy -> Medium -> Hard, each with its XP, and (when
+// logged in) a bar showing progress towards completing it.
+function levelPathHtml(topic, levels) {
+    const working = levels ? currentLevel(levels) : null;
+
+    const steps = Object.entries(DIFFICULTIES).map(([difficulty, name]) => {
+        const level = levels ? levels[difficulty - 1] : null;
+        const xp = `<span class="level-xp">${XP_PER_CORRECT[difficulty]} XP</span>`;
+        const href = `#/quiz/${encodeURIComponent(topic.id)}/${difficulty}`;
+
+        // Logged out: plain buttons (they lead to the login page).
+        if (!level) {
+            return `
+                <li class="level-step">
+                    <a class="level-button level-${difficulty}" href="${href}">${name}${xp}</a>
+                </li>
+            `;
         }
 
-        const levelButtons = Object.entries(DIFFICULTIES).map(([level, label]) => `
-            <a class="level-button level-${level}" href="#/quiz/${encodeURIComponent(topic.id)}/${level}">${label}</a>
-        `).join("");
+        if (!level.unlocked) {
+            const before = DIFFICULTIES[difficulty - 1];
+            return `
+                <li class="level-step is-locked">
+                    <span class="level-button" aria-disabled="true" title="Complete ${before} to unlock">
+                        <span aria-hidden="true">🔒</span> ${name}${xp}
+                    </span>
+                    <span class="level-count">Locked</span>
+                </li>
+            `;
+        }
+
+        const done = Math.min(level.correct, level.goal);
+        const percent = Math.round((done / level.goal) * 100);
+        const stateClass = level.complete ? "is-complete" : (level === working ? "is-current" : "");
+        const label = level.complete
+            ? `<span aria-hidden="true">✓</span> ${name}`
+            : name;
+
+        return `
+            <li class="level-step ${stateClass}">
+                <a class="level-button level-${difficulty}" href="${href}">${label}${xp}</a>
+                <div class="level-bar" role="img" aria-label="${name}: ${done} of ${level.goal} correct">
+                    <div class="level-bar-fill" style="width: ${percent}%"></div>
+                </div>
+                <span class="level-count">${level.complete ? "Complete" : `${done} / ${level.goal}`}</span>
+            </li>
+        `;
+    }).join("");
+
+    return `<ol class="level-path" aria-label="Levels in ${escapeHtml(topic.name)}">${steps}</ol>`;
+}
+
+function topicCardsHtml(progress) {
+    return topics.map(topic => {
+        const levels = levelsFor(progress, topic.id);
+
+        let statText = "Log in to unlock levels and earn XP";
+        if (levels) {
+            const working = currentLevel(levels);
+            if (!working) {
+                statText = "★ Topic mastered!";
+            } else if (working.answered === 0 && working.difficulty === 1) {
+                statText = "Start with Easy";
+            } else {
+                statText = `Working on ${DIFFICULTIES[working.difficulty]}`;
+            }
+        }
 
         return `
             <article class="topic-card">
@@ -102,27 +224,102 @@ function topicCardsHtml(progress) {
                 <h3>${escapeHtml(topic.name)}</h3>
                 <p>${escapeHtml(topic.description)}</p>
                 <p class="topic-stat">${statText}</p>
-                <div class="level-buttons" aria-label="Choose a difficulty for ${escapeHtml(topic.name)}">
-                    ${levelButtons}
-                </div>
+                ${levelPathHtml(topic, levels)}
             </article>
         `;
     }).join("");
 }
 
 async function renderHome(myPage) {
-    const progress = await loadProgress();
+    // The home page must always show, so a progress error just means
+    // "no progress to show" here.
+    const progress = await loadProgress().catch(() => null);
 
-    draw(myPage, `
+    const offlineNotice = serverOffline ? `
+        <section class="section">
+            <div class="notice">
+                <strong>Heads up: the MathsMastery server isn't running.</strong>
+                You can look around, but quizzes, accounts and progress won't work until it starts.
+                ${START_SERVER_HTML}
+            </div>
+        </section>
+    ` : "";
+
+    const greeting = currentUser
+        ? `<p class="hero-intro">Welcome back, <strong>${escapeHtml(currentUser.name)}</strong>! Ready for today's practice?</p>`
+        : "";
+
+    const secondButton = currentUser
+        ? `<a class="button button-big button-quiet" href="#/progress">My Progress</a>`
+        : `<a class="button button-big button-quiet" href="#/login">Create a free account</a>`;
+
+    const drawn = draw(myPage, `
+        ${offlineNotice}
+
         <section class="hero">
             <div class="hero-text">
                 <h1>Learn maths.<br><span>Master maths.</span></h1>
                 <p class="tagline">Small steps. Big progress.</p>
-                <a class="button button-big" href="#/learn">Start Learning <span aria-hidden="true">›</span></a>
+                ${greeting}
+                <p class="hero-intro">
+                    MathsMastery is a free place to practise maths, one short quiz at a time.
+                    Choose a topic, pick a level that suits you, and get instant feedback on every answer.
+                </p>
+                <div class="hero-buttons">
+                    <a class="button button-big" href="#/learn">Start Learning <span aria-hidden="true">›</span></a>
+                    ${secondButton}
+                </div>
             </div>
             <div class="hero-picture">
-                <img src="assets/hedgehog.png" alt="A happy hedgehog holding a red apple">
+                <!-- js/mascot.js makes Hedgy wave and talk (click him for more) -->
+                <div class="hero-hedgy" id="hero-hedgy">
+                    <img src="assets/hedgehog.png" alt="Hedgy, a happy hedgehog holding a red apple">
+                </div>
             </div>
+        </section>
+
+        <section class="section">
+            <h2>What is MathsMastery?</h2>
+            <div class="feature-grid">
+                <article class="feature">
+                    <div class="feature-icon" aria-hidden="true">4</div>
+                    <h3>Four core topics</h3>
+                    <p>Arithmetic, algebra, equations and trigonometry: the building blocks of school maths.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" aria-hidden="true">3</div>
+                    <h3>Three levels each</h3>
+                    <p>Start on Easy, move up to Medium, then take on Hard when you're ready.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" aria-hidden="true">✓</div>
+                    <h3>Instant feedback</h3>
+                    <p>Find out straight away if you're right, and see the correct answer if you're not.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon" aria-hidden="true">★</div>
+                    <h3>Track your progress</h3>
+                    <p>With a free account you earn XP and see which topics you've mastered and which need practice.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>How it works</h2>
+            <ol class="steps">
+                <li>
+                    <h3>Pick a topic</h3>
+                    <p>Choose what you want to practise today.</p>
+                </li>
+                <li>
+                    <h3>Answer 5 questions</h3>
+                    <p>Each quiz is short, so it fits into any day.</p>
+                </li>
+                <li>
+                    <h3>Watch yourself improve</h3>
+                    <p>Your results show where you're strong and what to try next.</p>
+                </li>
+            </ol>
         </section>
 
         <section class="section">
@@ -130,15 +327,27 @@ async function renderHome(myPage) {
             <div class="topic-grid">${topicCardsHtml(progress)}</div>
         </section>
     `);
+    if (!drawn) {
+        return;
+    }
+
+    // Hedgy waves hello once and says hi.
+    Hedgy.greet(document.getElementById("hero-hedgy"), currentUser ? currentUser.name : null);
 }
 
 async function renderLearn(myPage) {
+    if (!requireLogin(myPage)) {
+        return;
+    }
     const progress = await loadProgress();
 
     draw(myPage, `
         <section class="section">
             <h1>Choose a topic</h1>
-            <p class="lead">Pick a topic and a level. Each quiz has 5 questions.</p>
+            <p class="lead">
+                Every topic starts on Easy. Get ${progress.levelGoal} answers right on a level to unlock the next one.
+                Harder levels earn more XP: Easy ${XP_PER_CORRECT[1]}, Medium ${XP_PER_CORRECT[2]}, Hard ${XP_PER_CORRECT[3]} for each correct answer.
+            </p>
             <div class="topic-grid">${topicCardsHtml(progress)}</div>
         </section>
     `);
@@ -155,10 +364,14 @@ function renderLogin(myPage) {
         return;
     }
 
+    const lead = sessionStorage.getItem("afterLogin")
+        ? "Log in or sign up to start learning. Your XP and unlocked levels are saved to your account."
+        : "Log in to save your progress and see it on any device.";
+
     draw(myPage, `
         <section class="section">
             <h1>Login / Sign Up</h1>
-            <p class="lead">Log in to save your progress and see it on any device.</p>
+            <p class="lead">${lead}</p>
 
             <div class="auth-grid">
                 <form class="card auth-form" id="login-form" novalidate>
@@ -212,7 +425,10 @@ function setUpAuthForm(formId, path) {
             const data = await api("POST", path, fields);
             currentUser = data.user;
             updateHeader();
-            location.hash = "#/learn";
+            // Go back to where they were heading before we asked them to log in.
+            const next = sessionStorage.getItem("afterLogin") || "#/learn";
+            sessionStorage.removeItem("afterLogin");
+            location.hash = next;
         } catch (error) {
             errorBox.textContent = error.message;
             button.disabled = false;
@@ -289,6 +505,7 @@ async function renderProgress(myPage) {
                 <div class="bar" role="img" aria-label="${escapeHtml(t.name)}: ${label}">
                     <div class="bar-fill" style="width: ${width}%"></div>
                 </div>
+                ${levelPathHtml(t, t.levels)}
             </li>
         `;
     }).join("");
@@ -376,8 +593,25 @@ function adviceHtml(stats) {
 // Everything about the quiz being played right now.
 let quiz = null;
 
+// What Hedgy the hedgehog says (one is picked at random each time).
+const HAPPY_WORDS = ["Nice!", "Great job!", "You got it!", "Awesome!", "Correct!", "Brilliant!"];
+const SAD_WORDS = ["Oops!", "Not quite…", "You'll get the next one!", "Keep going!", "So close!"];
+
+function pick(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
+
 async function startQuiz(myPage, topicId, difficulty) {
-    const data = await api("GET", `/api/exercises?topic=${encodeURIComponent(topicId)}&difficulty=${difficulty}`);
+    if (!requireLogin(myPage)) {
+        return;
+    }
+
+    // Also get the level's progress now, so the results can say if this
+    // quiz completed it.
+    const [data, progress] = await Promise.all([
+        api("GET", `/api/exercises?topic=${encodeURIComponent(topicId)}&difficulty=${difficulty}`),
+        loadProgress()
+    ]);
 
     if (myPage !== pageNumber) {
         return;
@@ -396,10 +630,15 @@ async function startQuiz(myPage, topicId, difficulty) {
         index: 0,
         score: 0,
         xp: 0,
-        saved: false
+        saved: false,
+        levelBefore: levelsFor(progress, topicId)[difficulty - 1],
+        streak: 0          // correct answers in a row
     };
 
     renderQuestion();
+    Mascot.show();
+    Mascot.idle();
+    Mascot.say("Let's go! 💪");
 }
 
 function renderQuestion() {
@@ -407,6 +646,10 @@ function renderQuestion() {
     const number = quiz.index + 1;
     const total = quiz.questions.length;
     const percent = Math.round((quiz.index / total) * 100);
+    // The bar starts where the last question left it, then slides on.
+    const previousPercent = Math.round((Math.max(quiz.index - 1, 0) / total) * 100);
+    // After the first question, only the new question fades in, not the whole card.
+    const sectionClass = quiz.index > 0 ? "section narrow is-next" : "section narrow";
 
     // Multiple choice -> buttons. Otherwise -> a box to type into.
     const answerArea = exercise.options
@@ -423,14 +666,14 @@ function renderQuestion() {
            </form>`;
 
     draw(quiz.page, `
-        <section class="section narrow">
+        <section class="${sectionClass}">
             <div class="card quiz">
                 <div class="quiz-top">
                     <a class="back-link" href="#/learn">‹ Topics</a>
-                    <span>${escapeHtml(quiz.topic.name)} · ${DIFFICULTIES[quiz.difficulty]}</span>
+                    <span>${escapeHtml(quiz.topic.name)} · ${DIFFICULTIES[quiz.difficulty]} · ${XP_PER_CORRECT[quiz.difficulty]} XP each</span>
                 </div>
 
-                <div class="bar" aria-hidden="true"><div class="bar-fill" style="width: ${percent}%"></div></div>
+                <div class="bar" aria-hidden="true"><div class="bar-fill" style="width: ${previousPercent}%"></div></div>
                 <p class="question-count">Question ${number} of ${total}</p>
 
                 <h1 class="question">${escapeHtml(exercise.question)}</h1>
@@ -445,6 +688,20 @@ function renderQuestion() {
         </section>
     `);
 
+    // A new question: Hedgy calms down and watches.
+    if (quiz.index > 0) {
+        Mascot.idle();
+    }
+
+    // Wait one frame so the browser draws the old width first; then the
+    // CSS transition slides the bar to the new width.
+    const barFill = app.querySelector(".bar-fill");
+    if (barFill) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            barFill.style.width = percent + "%";
+        }));
+    }
+
     if (exercise.options) {
         app.querySelectorAll(".option").forEach(button => {
             button.addEventListener("click", () => answer(button.dataset.option));
@@ -456,6 +713,8 @@ function renderQuestion() {
             event.preventDefault();
             answer(input.value);
         });
+        // Hedgy looks up and thinks while you type.
+        input.addEventListener("input", () => Mascot.think());
         input.focus();
     }
 
@@ -520,6 +779,19 @@ async function answer(given) {
         feedback.className = "feedback bad";
     }
 
+    // Hedgy reacts. Three or more right in a row gets the big flip.
+    if (result.correct) {
+        quiz.streak++;
+        if (quiz.streak >= 3) {
+            Mascot.react("streak", `${quiz.streak} in a row! 🔥`);
+        } else {
+            Mascot.react("happy", pick(HAPPY_WORDS));
+        }
+    } else {
+        quiz.streak = 0;
+        Mascot.react("sad", pick(SAD_WORDS));
+    }
+
     const nextButton = document.getElementById("next-button");
     nextButton.hidden = false;
     nextButton.focus();
@@ -548,14 +820,47 @@ function renderResults() {
         message = "Good effort — you're getting there!";
     }
 
-    const canGoHarder = score >= total * 0.8 && quiz.difficulty < 3;
-    const harderButton = canGoHarder
-        ? `<a class="button" href="#/quiz/${encodeURIComponent(quiz.topic.id)}/${quiz.difficulty + 1}">Try ${DIFFICULTIES[quiz.difficulty + 1]} ›</a>`
-        : "";
+    // Where this level stands now. Every answer was saved, so it's the
+    // count from before the quiz plus this quiz's score.
+    const before = quiz.levelBefore;
+    const correctNow = before.correct + score;
+    const levelName = DIFFICULTIES[quiz.difficulty];
+    const nextName = DIFFICULTIES[quiz.difficulty + 1];
+    const justCompleted = !before.complete && correctNow >= before.goal;
+    const nextUnlocked = quiz.difficulty < 3 && correctNow >= before.goal;
 
-    const savedNote = quiz.saved
-        ? ""
-        : `<p class="advice">This score wasn't saved. <a href="#/login">Log in or sign up</a> to keep track of your progress.</p>`;
+    let levelHtml;
+    if (justCompleted) {
+        const unlockText = nextName
+            ? `<strong>${nextName}</strong> is now unlocked, and every correct answer there is worth ${XP_PER_CORRECT[quiz.difficulty + 1]} XP.`
+            : `You've mastered every level of ${escapeHtml(quiz.topic.name)}!`;
+        levelHtml = `
+            <div class="level-up">
+                <span class="level-up-badge" aria-hidden="true">${nextName ? "🔓" : "★"}</span>
+                <div>
+                    <strong>${levelName} complete!</strong>
+                    <p>${unlockText}</p>
+                </div>
+            </div>
+        `;
+    } else if (!before.complete) {
+        const percent = Math.round((correctNow / before.goal) * 100);
+        const percentBefore = Math.round((before.correct / before.goal) * 100);
+        const left = before.goal - correctNow;
+        const unlocks = nextName ? `to unlock ${nextName}` : `to master ${escapeHtml(quiz.topic.name)}`;
+        levelHtml = `
+            <div class="level-progress">
+                <p><strong>${levelName}: ${correctNow} / ${before.goal}</strong> · ${left} more correct ${left === 1 ? "answer" : "answers"} ${unlocks}</p>
+                <div class="bar"><div class="bar-fill" style="width: ${percentBefore}%" data-width="${percent}%"></div></div>
+            </div>
+        `;
+    } else {
+        levelHtml = "";
+    }
+
+    const harderButton = nextUnlocked
+        ? `<a class="button" href="#/quiz/${encodeURIComponent(quiz.topic.id)}/${quiz.difficulty + 1}">Try ${nextName} ›</a>`
+        : "";
 
     draw(quiz.page, `
         <section class="section narrow">
@@ -563,8 +868,8 @@ function renderResults() {
                 <img class="results-picture" src="assets/hedgehog.png" alt="">
                 <h1>${message}</h1>
                 <p class="score">${score} / ${total}</p>
-                <p>You earned <strong>${quiz.xp} XP</strong> in ${escapeHtml(quiz.topic.name)} (${DIFFICULTIES[quiz.difficulty]}).</p>
-                ${savedNote}
+                <p>You earned <strong>${quiz.xp} XP</strong> in ${escapeHtml(quiz.topic.name)} (${levelName}).</p>
+                ${levelHtml}
                 <div class="button-row">
                     <button class="button button-quiet" id="again-button" type="button">Try again</button>
                     ${harderButton}
@@ -574,6 +879,14 @@ function renderResults() {
             </div>
         </section>
     `);
+
+    Mascot.celebrate(score, total);
+
+    // Slide the level bar from where it was to where it is now.
+    const levelBar = app.querySelector(".level-progress .bar-fill");
+    if (levelBar) {
+        setTimeout(() => { levelBar.style.width = levelBar.dataset.width; }, 400);
+    }
 
     const topicId = quiz.topic.id;
     const difficulty = quiz.difficulty;
@@ -595,6 +908,12 @@ async function route() {
     // "#/quiz/algebra/2" -> ["quiz", "algebra", "2"]
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
     const page = parts[0] || "home";
+    if (page !== "login") {
+        sessionStorage.removeItem("afterLogin");
+    }
+    if (page !== "quiz") {
+        Mascot.hide();   // Hedgy only joins you for quizzes
+    }
 
     // Highlight the current page in the menu.
     const navPage = page === "quiz" ? "learn" : page;
@@ -667,8 +986,13 @@ async function start() {
         currentUser = me.user;
         topics = topicData.topics;
     } catch (error) {
-        app.innerHTML = errorHtml(error);
-        return;
+        if (!error.offline) {
+            app.innerHTML = errorHtml(error);
+            return;
+        }
+        // No server: still show the site, using the built-in topic list.
+        serverOffline = true;
+        topics = BUILT_IN_TOPICS;
     }
 
     updateHeader();

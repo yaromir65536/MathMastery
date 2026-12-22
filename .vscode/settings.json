@@ -1,0 +1,12 @@
+{
+    // Live Server: serve the website from public/ (that's where index.html is)
+    "liveServer.settings.root": "/public",
+
+    // Live Server can't run Python, so pass every /api/... request on to
+    // the MathsMastery server (python3 backend/server.py on port 8000).
+    "liveServer.settings.proxy": {
+        "enable": true,
+        "baseUri": "/api",
+        "proxyUri": "http://127.0.0.1:8000/api"
+    }
+}

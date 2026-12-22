@@ -918,6 +918,1363 @@
       "question": "cos θ = 0.5 and θ is less than 90°. What is θ (in degrees)?",
       "answer": "60",
       "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "8 + 6 = ?",
+      "answer": "14",
+      "options": [
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "14 − 9 = ?",
+      "answer": "5",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "5 × 8 = ?",
+      "answer": "40",
+      "options": [
+        "35",
+        "40",
+        "45",
+        "13"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "42 ÷ 7 = ?",
+      "answer": "6",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "13 + 9 = ?",
+      "answer": "22",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "30 − 12 = ?",
+      "answer": "18",
+      "options": [
+        "18",
+        "22",
+        "12",
+        "28"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "9 × 3 = ?",
+      "answer": "27",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "56 ÷ 8 = ?",
+      "answer": "7",
+      "options": [
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "25 + 25 = ?",
+      "answer": "50",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "11 − 4 = ?",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "4 × 9 = ?",
+      "answer": "36",
+      "options": [
+        "32",
+        "36",
+        "40",
+        "13"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 1,
+      "question": "24 ÷ 3 = ?",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "236 + 147 = ?",
+      "answer": "383",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "500 − 268 = ?",
+      "answer": "232",
+      "options": [
+        "232",
+        "242",
+        "332",
+        "268"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "14 × 6 = ?",
+      "answer": "84",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "96 ÷ 8 = ?",
+      "answer": "12",
+      "options": [
+        "11",
+        "12",
+        "13",
+        "16"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "What is 10% of 350?",
+      "answer": "35",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "What is 2/5 of 45?",
+      "answer": "18",
+      "options": [
+        "9",
+        "18",
+        "20",
+        "27"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "1.5 + 2.75 = ?",
+      "answer": "4.25",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "What is 9² (9 squared)?",
+      "answer": "81",
+      "options": [
+        "18",
+        "81",
+        "99",
+        "72"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "0.25 × 40 = ?",
+      "answer": "10",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "13 × 11 = ?",
+      "answer": "143",
+      "options": [
+        "133",
+        "143",
+        "134",
+        "153"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "What is 50% of 126?",
+      "answer": "63",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 2,
+      "question": "Round 3467 to the nearest hundred.",
+      "answer": "3500",
+      "options": [
+        "3400",
+        "3500",
+        "3470",
+        "3000"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "5 + 3 × 4 = ?",
+      "answer": "17",
+      "options": [
+        "32",
+        "17",
+        "20",
+        "27"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "(−8) ÷ 2 = ?",
+      "answer": "-4",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "−3 − 9 = ?",
+      "answer": "-12",
+      "options": [
+        "−12",
+        "−6",
+        "6",
+        "12"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "4² − 2³ = ?",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "√144 − √25 = ?",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "What is 35% of 160?",
+      "answer": "56",
+      "options": [
+        "56",
+        "48",
+        "52",
+        "64"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "3/4 − 1/8 = ? (write it as a decimal)",
+      "answer": "0.625",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "2.4 × 0.5 = ?",
+      "answer": "1.2",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "(12 − 4)² ÷ 4 = ?",
+      "answer": "16",
+      "options": [
+        "16",
+        "4",
+        "32",
+        "8"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "Increase 80 by 15%. What do you get?",
+      "answer": "92",
+      "options": null
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "(−5)² − 3 = ?",
+      "answer": "22",
+      "options": [
+        "22",
+        "−28",
+        "28",
+        "−22"
+      ]
+    },
+    {
+      "topic": "arithmetic",
+      "difficulty": 3,
+      "question": "1/5 + 3/10 = ? (write it as a decimal)",
+      "answer": "0.5",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If x = 6, what is x + 9?",
+      "answer": "15",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If a = 7, what is 3a?",
+      "answer": "21",
+      "options": [
+        "10",
+        "21",
+        "37",
+        "73"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If y = 12, what is y − 5?",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If n = 2, what is 5n + 3?",
+      "answer": "13",
+      "options": [
+        "10",
+        "13",
+        "28",
+        "55"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "Simplify: y + y",
+      "answer": "2y",
+      "options": [
+        "2y",
+        "y²",
+        "y + 2",
+        "2 + y"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "Simplify: 7b − 3b",
+      "answer": "4b",
+      "options": [
+        "4b",
+        "10b",
+        "4",
+        "4b²"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If c = 8, what is c ÷ 2?",
+      "answer": "4",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If x = 5, what is 10 − x?",
+      "answer": "5",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "Simplify: 3m + 2m + m",
+      "answer": "6m",
+      "options": [
+        "6m",
+        "5m",
+        "6m³",
+        "3m²"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If k = 3, what is 4k − 2?",
+      "answer": "10",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "If t = 1, what is 6t + 4?",
+      "answer": "10",
+      "options": [
+        "10",
+        "11",
+        "64",
+        "7"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 1,
+      "question": "Simplify: 2x + 3 + 4x",
+      "answer": "6x + 3",
+      "options": [
+        "6x + 3",
+        "9x",
+        "6x + 7",
+        "2x + 7"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If x = 5, what is x² − 4?",
+      "answer": "21",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If a = 2 and b = 7, what is 3a + b?",
+      "answer": "13",
+      "options": [
+        "13",
+        "12",
+        "15",
+        "23"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Simplify: 6y − 2 + y",
+      "answer": "7y − 2",
+      "options": [
+        "7y − 2",
+        "6y − 2",
+        "7y + 2",
+        "5y"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Expand: 5(x − 3)",
+      "answer": "5x − 15",
+      "options": [
+        "5x − 15",
+        "5x − 3",
+        "5x + 15",
+        "x − 15"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If p = −3, what is 2p + 1?",
+      "answer": "-5",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If n = 8, what is n² ÷ 4?",
+      "answer": "16",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Simplify: 4x × 2y",
+      "answer": "8xy",
+      "options": [
+        "8xy",
+        "6xy",
+        "8x + y",
+        "42xy"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Simplify: 3a + 2b + a − b",
+      "answer": "4a + b",
+      "options": [
+        "4a + b",
+        "3a + b",
+        "4a + 3b",
+        "5ab"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Expand: 2(3x + 4)",
+      "answer": "6x + 8",
+      "options": [
+        "6x + 8",
+        "6x + 4",
+        "5x + 8",
+        "3x + 8"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If x = 3 and y = 4, what is xy − x?",
+      "answer": "9",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "If m = 10, what is (m − 4) × 3?",
+      "answer": "18",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 2,
+      "question": "Simplify: 10x ÷ 5",
+      "answer": "2x",
+      "options": [
+        "2x",
+        "5x",
+        "2",
+        "50x"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "If x = −2, what is x³ + x?",
+      "answer": "-10",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Expand: (x + 4)(x + 1)",
+      "answer": "x² + 5x + 4",
+      "options": [
+        "x² + 5x + 4",
+        "x² + 4x + 5",
+        "x² + 5x + 5",
+        "2x + 5"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Factorise: x² + 5x + 6",
+      "answer": "(x + 2)(x + 3)",
+      "options": [
+        "(x + 2)(x + 3)",
+        "(x + 1)(x + 6)",
+        "(x + 5)(x + 6)",
+        "(x + 2)(x + 4)"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Expand: (x − 3)(x + 3)",
+      "answer": "x² − 9",
+      "options": [
+        "x² − 9",
+        "x² + 9",
+        "x² − 6x − 9",
+        "x² − 6"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Simplify: 12a³ ÷ 4a",
+      "answer": "3a²",
+      "options": [
+        "3a²",
+        "3a³",
+        "8a²",
+        "4a²"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "If a = 3 and b = −2, what is ab + b²?",
+      "answer": "-2",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Simplify: (y²)³",
+      "answer": "y⁶",
+      "options": [
+        "y⁶",
+        "y⁵",
+        "y⁸",
+        "3y²"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Expand: −2(3x − 4)",
+      "answer": "−6x + 8",
+      "options": [
+        "−6x + 8",
+        "−6x − 8",
+        "6x − 8",
+        "−6x + 4"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Factorise: 6x + 9",
+      "answer": "3(2x + 3)",
+      "options": [
+        "3(2x + 3)",
+        "6(x + 9)",
+        "3(2x + 9)",
+        "9(x + 1)"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "If n = 4, what is 3n² − n?",
+      "answer": "44",
+      "options": null
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Factorise: x² − 16",
+      "answer": "(x − 4)(x + 4)",
+      "options": [
+        "(x − 4)(x + 4)",
+        "(x − 8)(x + 8)",
+        "(x − 4)²",
+        "(x + 4)²"
+      ]
+    },
+    {
+      "topic": "algebra",
+      "difficulty": 3,
+      "question": "Simplify: 2x(x + 5) − x²",
+      "answer": "x² + 10x",
+      "options": [
+        "x² + 10x",
+        "x² + 5x",
+        "3x² + 10x",
+        "2x² + 10x"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x + 8 = 15",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x − 6 = 4",
+      "answer": "10",
+      "options": [
+        "2",
+        "10",
+        "24",
+        "−2"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: 5x = 35",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x ÷ 3 = 6",
+      "answer": "18",
+      "options": [
+        "2",
+        "9",
+        "18",
+        "3"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: 12 + x = 20",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x − 1 = 0",
+      "answer": "1",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: 2x = 18",
+      "answer": "9",
+      "options": [
+        "9",
+        "16",
+        "20",
+        "36"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x ÷ 4 = 3",
+      "answer": "12",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x + 15 = 30",
+      "answer": "15",
+      "options": [
+        "15",
+        "45",
+        "2",
+        "30"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: 7x = 14",
+      "answer": "2",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: x − 10 = 5",
+      "answer": "15",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 1,
+      "question": "Solve: 6x = 42",
+      "answer": "7",
+      "options": [
+        "6",
+        "7",
+        "36",
+        "48"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 3x + 5 = 20",
+      "answer": "5",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 4x − 1 = 23",
+      "answer": "6",
+      "options": [
+        "6",
+        "5.5",
+        "22",
+        "24"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 2x − 9 = 7",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: x ÷ 2 − 3 = 4",
+      "answer": "14",
+      "options": [
+        "14",
+        "2",
+        "11",
+        "1"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 5x + 3 = 2x + 15",
+      "answer": "4",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 3(x − 2) = 12",
+      "answer": "6",
+      "options": [
+        "6",
+        "4",
+        "2",
+        "10"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 20 − 2x = 8",
+      "answer": "6",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 7x − 5 = 5x + 11",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: x/4 + 2 = 7",
+      "answer": "20",
+      "options": [
+        "20",
+        "5",
+        "36",
+        "9"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 8 + 3x = 29",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 4(x + 1) = 28",
+      "answer": "6",
+      "options": [
+        "6",
+        "7",
+        "24",
+        "6.75"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 2,
+      "question": "Solve: 10x − 4 = 6x + 12",
+      "answer": "4",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 2(3x + 1) = 4x + 12",
+      "answer": "5",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 7x + 3 = 2x − 12",
+      "answer": "-3",
+      "options": [
+        "3",
+        "−3",
+        "−1.8",
+        "1.8"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: (2x − 1) ÷ 3 = 5",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 4x + 22 = 2",
+      "answer": "-5",
+      "options": [
+        "5",
+        "−5",
+        "6",
+        "−6"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: x² = 64 (give the positive answer)",
+      "answer": "8",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 5(x − 1) = 3(x + 3)",
+      "answer": "7",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: x/3 + x/6 = 5",
+      "answer": "10",
+      "options": [
+        "10",
+        "15",
+        "30",
+        "5"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 1.5x − 2 = 7",
+      "answer": "6",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 2x² = 50 (give the positive answer)",
+      "answer": "5",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: (x + 5) ÷ 2 = x − 1",
+      "answer": "7",
+      "options": [
+        "7",
+        "3",
+        "−7",
+        "6"
+      ]
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 0.2x + 1 = 0.5x − 2",
+      "answer": "10",
+      "options": null
+    },
+    {
+      "topic": "equations",
+      "difficulty": 3,
+      "question": "Solve: 3(x + 2) − 2(x − 1) = 12",
+      "answer": "4",
+      "options": [
+        "4",
+        "8",
+        "2",
+        "6"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "A right angle is how many degrees?",
+      "answer": "90",
+      "options": [
+        "45",
+        "90",
+        "180",
+        "360"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "Two angles of a triangle are 40° and 85°. What is the third angle (in degrees)?",
+      "answer": "55",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "The angles on a straight line add up to how many degrees?",
+      "answer": "180",
+      "options": [
+        "90",
+        "180",
+        "270",
+        "360"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "An angle smaller than 90° is called what?",
+      "answer": "Acute",
+      "options": [
+        "Acute",
+        "Obtuse",
+        "Reflex",
+        "Right"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "An angle between 90° and 180° is called what?",
+      "answer": "Obtuse",
+      "options": [
+        "Acute",
+        "Obtuse",
+        "Reflex",
+        "Right"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "In an equilateral triangle, each angle is how many degrees?",
+      "answer": "60",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "The angles around a point add up to how many degrees?",
+      "answer": "360",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "A right-angled triangle has an angle of 62°. What is the other small angle (in degrees)?",
+      "answer": "28",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "In SOHCAHTOA, what does the H stand for?",
+      "answer": "Hypotenuse",
+      "options": [
+        "Hypotenuse",
+        "Height",
+        "Half",
+        "Horizontal"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "An isosceles triangle has a top angle of 40°. What is each of the two equal angles (in degrees)?",
+      "answer": "70",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "In a right-angled triangle, which side is next to the angle θ but is not the hypotenuse?",
+      "answer": "Adjacent",
+      "options": [
+        "Adjacent",
+        "Opposite",
+        "Hypotenuse"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 1,
+      "question": "Two angles in a triangle are 90° and 45°. What is the third angle (in degrees)?",
+      "answer": "45",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "cos 90° = ?",
+      "answer": "0",
+      "options": [
+        "0",
+        "1",
+        "0.5",
+        "90"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "sin 0° = ?",
+      "answer": "0",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "tan 0° = ?",
+      "answer": "0",
+      "options": [
+        "0",
+        "1",
+        "0.5",
+        "45"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "sin 60° ≈ ? (to 3 decimal places)",
+      "answer": "0.866",
+      "options": [
+        "0.5",
+        "0.866",
+        "0.707",
+        "1"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "cos 45° ≈ ? (to 3 decimal places)",
+      "answer": "0.707",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "A right-angled triangle has shorter sides 5 and 12. How long is the hypotenuse?",
+      "answer": "13",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "A right-angled triangle has shorter sides 8 and 15. How long is the hypotenuse?",
+      "answer": "17",
+      "options": [
+        "17",
+        "23",
+        "13",
+        "16"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "Adjacent = 4 and hypotenuse = 5. What is cos θ? (as a decimal)",
+      "answer": "0.8",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "Opposite = 6 and adjacent = 8. What is tan θ? (as a decimal)",
+      "answer": "0.75",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "Opposite = 5 and hypotenuse = 10. What is sin θ? (as a decimal)",
+      "answer": "0.5",
+      "options": [
+        "0.5",
+        "2",
+        "0.2",
+        "5"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "A right-angled triangle has shorter sides 9 and 12. How long is the hypotenuse?",
+      "answer": "15",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 2,
+      "question": "The hypotenuse is 10 and one shorter side is 6. How long is the other shorter side?",
+      "answer": "8",
+      "options": [
+        "8",
+        "4",
+        "16",
+        "11.7"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Hypotenuse = 8 and the angle is 30°. How long is the opposite side?",
+      "answer": "4",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Hypotenuse = 12 and the angle is 60°. How long is the adjacent side?",
+      "answer": "6",
+      "options": [
+        "6",
+        "10.4",
+        "12",
+        "24"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Adjacent = 5 and the angle is 45°. How long is the hypotenuse? (to 1 decimal place)",
+      "answer": "7.1",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "sin θ = 0.866 and θ is less than 90°. What is θ (to the nearest degree)?",
+      "answer": "60",
+      "options": [
+        "30",
+        "45",
+        "60",
+        "90"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Opposite = 7 and the angle is 30°. How long is the hypotenuse?",
+      "answer": "14",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "The hypotenuse is 25 and one shorter side is 7. How long is the other shorter side?",
+      "answer": "24",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Adjacent = 10 and the angle is 60°. How long is the opposite side? (to 1 decimal place)",
+      "answer": "17.3",
+      "options": [
+        "17.3",
+        "5",
+        "8.7",
+        "20"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "cos θ = 0 and θ is between 0° and 180°. What is θ (in degrees)?",
+      "answer": "90",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Opposite = 8 and hypotenuse = 16. What is θ (in degrees)?",
+      "answer": "30",
+      "options": [
+        "30",
+        "45",
+        "60",
+        "90"
+      ]
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "A 5 m ladder leans on a wall with its foot 3 m from the wall. How high up the wall does it reach (in metres)?",
+      "answer": "4",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "Hypotenuse = 30 and the angle is 30°. How long is the adjacent side? (to 1 decimal place)",
+      "answer": "26",
+      "options": null
+    },
+    {
+      "topic": "trigonometry",
+      "difficulty": 3,
+      "question": "cos θ = 0.866 and θ is less than 90°. What is θ (to the nearest degree)?",
+      "answer": "30",
+      "options": null
     }
   ]
 }

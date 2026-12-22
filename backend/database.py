@@ -96,22 +96,34 @@ def init_db():
     with open_db() as db:
         db.executescript(SCHEMA)
 
+        seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+
         topic_count = db.execute("SELECT COUNT(*) FROM topics").fetchone()[0]
         if topic_count == 0:
-            seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
             for t in seed["topics"]:
                 db.execute(
                     "INSERT INTO topics (id, name, description, icon, position) VALUES (?, ?, ?, ?, ?)",
                     (t["id"], t["name"], t["description"], t["icon"], t["position"]),
                 )
-            for e in seed["exercises"]:
-                db.execute(
-                    "INSERT INTO exercises (topic_id, difficulty, question, answer, options) VALUES (?, ?, ?, ?, ?)",
-                    (e["topic"], e["difficulty"], e["question"], e["answer"],
-                     json.dumps(e["options"], ensure_ascii=False) if e["options"] else None),
-                )
-            print(f"Database created with {len(seed['topics'])} topics "
-                  f"and {len(seed['exercises'])} exercises.")
+
+        # Add any exercises from seed.json that aren't in the database yet,
+        # so new questions added to seed.json appear without starting over.
+        added = 0
+        for e in seed["exercises"]:
+            already_there = db.execute(
+                "SELECT 1 FROM exercises WHERE topic_id = ? AND difficulty = ? AND question = ?",
+                (e["topic"], e["difficulty"], e["question"]),
+            ).fetchone()
+            if already_there:
+                continue
+            db.execute(
+                "INSERT INTO exercises (topic_id, difficulty, question, answer, options) VALUES (?, ?, ?, ?, ?)",
+                (e["topic"], e["difficulty"], e["question"], e["answer"],
+                 json.dumps(e["options"], ensure_ascii=False) if e["options"] else None),
+            )
+            added += 1
+        if added:
+            print(f"Added {added} new exercises from seed.json.")
 
 
 # ---------------------------------------------------------------------
@@ -213,6 +225,23 @@ def progress_by_topic(user_id):
                    ON attempts.topic_id = topics.id AND attempts.user_id = ?
             GROUP BY topics.id
             ORDER BY topics.position, topics.name
+            """,
+            (user_id,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
+def progress_by_level(user_id):
+    """Answers and correct answers for each topic and difficulty the user has tried."""
+    with open_db() as db:
+        rows = db.execute(
+            """
+            SELECT topic_id, difficulty,
+                   COUNT(*)     AS answered,
+                   SUM(correct) AS correct
+            FROM attempts
+            WHERE user_id = ?
+            GROUP BY topic_id, difficulty
             """,
             (user_id,),
         ).fetchall()

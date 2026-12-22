@@ -34,6 +34,14 @@ python3 backend/server.py make-admin their@email.com
 | `data/` | The database file. Not saved in git |
 | `docs/` | The design document |
 
+## Levels and XP
+
+Each topic is a path: **Easy → Medium → Hard**. Easy is always open. Getting
+10 answers right on a level completes it and unlocks the next one (`LEVEL_GOAL`
+in `backend/server.py`). Each correct answer earns 10 XP on Easy, 20 on Medium
+and 30 on Hard (`XP_PER_CORRECT` in `backend/server.py`, and the same numbers
+in `public/js/api.js`).
+
 ## API
 
 | Method and address | What it does |
@@ -43,7 +51,7 @@ python3 backend/server.py make-admin their@email.com
 | `POST /api/login` | Log in `{email, password}` |
 | `POST /api/logout` | Log out |
 | `GET /api/topics` | List the topics |
-| `GET /api/exercises?topic=algebra&difficulty=2` | 5 random exercises, without their answers |
-| `POST /api/answer` | Check an answer `{exerciseId, answer}`, and save it if logged in |
-| `GET /api/progress` | The logged-in user's results per topic |
+| `GET /api/exercises?topic=algebra&difficulty=2` | 5 random exercises, without their answers. Needs a login, and the level must be unlocked |
+| `POST /api/answer` | Check and save an answer `{exerciseId, answer}`. Needs a login |
+| `GET /api/progress` | The logged-in user's XP, and results and levels per topic |
 | `DELETE /api/progress` | Delete the logged-in user's results |
