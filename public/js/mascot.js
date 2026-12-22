@@ -1,10 +1,13 @@
 // =====================================================================
 // MathsMastery — Hedgy the hedgehog
 //
-// Hedgy is the hedgehog from assets/hedgehog.png. He appears in two places:
+// Hedgy is the hedgehog from assets/hedgehog-cutout.png. He appears in two places:
 //
-//   Home page   Hedgy.greet(element)  — the big picture waves hello and
-//               talks in a speech bubble. Click him and he says more.
+//   Home page   Hedgy.greet(element)  — the big Hedgy drops in, waves hello
+//               and talks in a speech bubble. He breathes, blinks, turns
+//               towards your mouse and does little moves by himself.
+//               Click him for a different trick each time (click too fast
+//               and he gets dizzy). Leave him alone and he falls asleep.
 //
 //   Quizzes     Mascot.show() etc.    — a cut-out copy of him
 //               (assets/hedgehog-cutout.png) sits in the corner and
@@ -47,20 +50,26 @@ const Hedgy = (() => {
         bubble.hideTimer = setTimeout(() => bubble.classList.remove("is-showing"), ms);
     }
 
-    // A burst of stars or confetti from behind him.
-    function burst(effects, kind, count) {
+    // A burst of stars, confetti, hearts, music notes or dust from behind
+    // him. They fly out mostly upwards unless angles (degrees) say otherwise.
+    const SYMBOLS = { star: ["★"], heart: ["♥"], note: ["♪", "♫"] };
+
+    function burst(effects, kind, count, { angles = [-165, -15], distance: far = [70, 140] } = {}) {
         if (reducedMotion()) {
             return;   // they wouldn't move or disappear, so leave them out
         }
-        const colours = ["#2878ef", "#f7c948", "#1f9d55", "#f4a6a0", "#e8453c"];
+        const colours = kind === "heart" ? ["#ff6b8b", "#e8453c", "#ff9bb0"]
+                      : kind === "dust"  ? ["#c9d8ee", "#dbe5f3", "#b8c9e2"]
+                      : ["#2878ef", "#f7c948", "#1f9d55", "#f4a6a0", "#e8453c"];
         for (let i = 0; i < count; i++) {
             const piece = document.createElement("span");
             piece.className = "hedgy-piece piece-" + kind;
-            if (kind === "star") {
-                piece.textContent = "★";
+            if (SYMBOLS[kind]) {
+                piece.classList.add("piece-symbol");
+                piece.textContent = pick(SYMBOLS[kind]);
             }
-            const angle = random(-165, -15) * Math.PI / 180;   // mostly upwards
-            const distance = random(70, 140);
+            const angle = random(angles[0], angles[1]) * Math.PI / 180;
+            const distance = random(far[0], far[1]);
             piece.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
             piece.style.setProperty("--y", `${Math.sin(angle) * distance}px`);
             piece.style.setProperty("--spin", `${Math.round(random(-360, 360))}deg`);
@@ -80,7 +89,15 @@ const Hedgy = (() => {
 
 
     // -----------------------------------------------------------------
-    // Home page: the original picture waves and talks
+    // Home page: the big Hedgy
+    //
+    // He's built from layers that move separately (see "Home page Hedgy"
+    // in style.css):
+    //   .hh-figure  tricks: drop in, jump, backflip, roll, spin, dance...
+    //   .hh-body    always breathing; perks up when the mouse is over him
+    //   .hh-tilt    turns in 3D towards the mouse pointer
+    //   .hh-lid     an eyelid over his open eye, so he can blink and sleep
+    //   .hh-shadow  stays on the floor and shrinks when he's in the air
     // -----------------------------------------------------------------
 
     const CHAT = [
@@ -94,7 +111,45 @@ const Hedgy = (() => {
         "Fun fact: 1 + 2 + 3 + … + 100 = 5050!"
     ];
 
+    // Click him and he does the next trick in this list.
+    const TRICKS = [
+        { move: "trick-jump",  effect: "star", text: "Boing! 🚀" },
+        { move: "trick-roll",                 text: "Hedgehog ball! 🌀" },
+        { move: "trick-flip",  effect: "star", text: "Backflip! 🤸" },
+        { move: "trick-dance", effect: "note", text: "Maths party! 🎶" },
+        { move: "trick-spin",                 text: "Wheeeee!" },
+        { move: "trick-jelly",                text: "Boing-oing-oing!" }
+    ];
+
+    // Little things he does by himself when nobody's clicking him.
+    const IDLE_MOVES = ["idle-look", "idle-hop", "idle-wiggle", "idle-stretch", "idle-peek"];
+
+    const HERO_SLEEP_AFTER = 30000;   // ms with no mouse or keyboard use
+    let hero = null;                  // the home page Hedgy on screen now
+
     function greet(spot, name) {
+        if (hero) {
+            hero.stop();          // the home page was drawn again: forget the old Hedgy
+        }
+        spot.innerHTML = `
+            <div class="hh-stage" aria-hidden="true"></div>
+            <div class="hh-shadow" aria-hidden="true"></div>
+            <div class="hedgy-orbit" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
+            <div class="hedgy-zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
+            <div class="hh-figure">
+                <div class="hh-body">
+                    <div class="hh-tilt">
+                        <img src="assets/hedgehog-cutout.png" alt="Hedgy, a happy hedgehog holding a red apple" draggable="false">
+                        <span class="hh-lid" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="hedgy-effects hh-feet" aria-hidden="true"></div>
+        `;
+        spot.setAttribute("role", "button");
+        spot.setAttribute("tabindex", "0");
+        spot.setAttribute("aria-label", "Hedgy the hedgehog. Press for a trick!");
+
         const picture = spot.parentElement;
         const bubble = document.createElement("div");
         bubble.className = "hedgy-bubble hedgy-bubble-hero";
@@ -103,34 +158,259 @@ const Hedgy = (() => {
         effects.className = "hedgy-effects";
         picture.append(bubble, effects);
 
+        const figure = spot.querySelector(".hh-figure");
+        const feet = spot.querySelector(".hh-feet");
+
+        let move = "";            // the trick he's doing now ("" = none)
+        let asleep = false;
+        let trickCount = 0;
+        let clickTimes = [];
+        let lastChat = "";
+        let lastIdle = "";
+        let lastPoked = Date.now();
+        const timers = new Set();
+
+        // setTimeout that stops by itself once he's gone from the page.
+        function later(ms, action) {
+            const id = setTimeout(() => {
+                timers.delete(id);
+                if (spot.isConnected) {
+                    action();
+                }
+            }, ms);
+            timers.add(id);
+        }
+
+        // Start a move. The CSS animates whatever data-move says.
+        function play(name) {
+            if (reducedMotion()) {
+                return;   // no moves at all (and no animationend to wait for)
+            }
+            delete spot.dataset.move;
+            void spot.offsetWidth;    // so the same move can play twice in a row
+            spot.dataset.move = name;
+            move = name;
+        }
+
+        figure.addEventListener("animationend", event => {
+            if (event.target === figure) {
+                delete spot.dataset.move;
+                move = "";
+                spot.classList.remove("is-dizzy");
+            }
+        });
+
+        // ----- Blinking -----
+        function blink() {
+            if (!asleep) {
+                spot.classList.remove("is-blinking");
+                void spot.offsetWidth;
+                spot.classList.add("is-blinking");
+                if (Math.random() < 0.2) {
+                    later(260, blink);    // sometimes a double blink
+                    return;
+                }
+            }
+            later(random(2200, 5500), blink);
+        }
+
+        // ----- Clicks -----
+        function trick() {
+            lastPoked = Date.now();
+            if (asleep) {
+                wake();
+                return;
+            }
+            if (move === "trick-dizzy") {
+                return;   // still seeing stars: let him recover first
+            }
+
+            const now = Date.now();
+            clickTimes = clickTimes.filter(time => now - time < 3000);
+            clickTimes.push(now);
+            if (clickTimes.length >= 6) {
+                clickTimes = [];
+                if (!reducedMotion()) {
+                    spot.classList.add("is-dizzy");
+                }
+                play("trick-dizzy");
+                speak(bubble, "Whoa… too many tricks! 😵‍💫", { ms: 2600 });
+                return;
+            }
+
+            const next = TRICKS[trickCount % TRICKS.length];
+            trickCount++;
+            play(next.move);
+            if (next.effect === "star") {
+                later(250, () => burst(effects, "star", 8));
+            } else if (next.effect === "note") {
+                burst(effects, "note", 4);
+                later(700, () => burst(effects, "note", 4));
+                later(1400, () => burst(effects, "note", 4));
+            }
+            if (next.move === "trick-jump" || next.move === "trick-flip") {
+                later(next.move === "trick-jump" ? 760 : 940, () => dust(6));
+            }
+
+            // Every few tricks he says a fun fact instead
+            let line = next.text;
+            if (trickCount % 3 === 0) {
+                do {
+                    line = pick(CHAT);
+                } while (line === lastChat);
+                lastChat = line;
+            }
+            speak(bubble, line, { ms: 2600 });
+        }
+
+        spot.addEventListener("click", trick);
+        spot.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                trick();
+            }
+        });
+
+        // Mouse over him: he perks up and a heart floats out.
+        let lastHeart = 0;
+        figure.addEventListener("pointerenter", () => {
+            if (asleep || Date.now() - lastHeart < 2500) {
+                return;
+            }
+            lastHeart = Date.now();
+            burst(effects, "heart", 3);
+        });
+
+        // A puff of dust by his feet when he lands.
+        function dust(count) {
+            const half = Math.ceil(count / 2);
+            burst(feet, "dust", half, { angles: [-178, -150], distance: [40, 95] });   // to the left
+            burst(feet, "dust", half, { angles: [-30, -2], distance: [40, 95] });      // to the right
+        }
+
+        // ----- Doing things by himself -----
+        function idle() {
+            const quiet = !move && !asleep && Date.now() - lastPoked > 4000 && !document.hidden;
+            if (quiet && !reducedMotion()) {
+                let name;
+                do {
+                    name = pick(IDLE_MOVES);
+                } while (name === lastIdle);
+                lastIdle = name;
+                play(name);
+                if (name === "idle-hop") {
+                    later(520, () => dust(4));
+                }
+            }
+            later(random(6000, 11000), idle);
+        }
+
+        // ----- Sleeping -----
+        function sleep() {
+            asleep = true;
+            spot.classList.add("is-asleep");
+            speak(bubble, "Yawn… I'll just rest my eyes… 😴", { ms: 2600 });
+        }
+
+        function wake() {
+            if (!asleep) {
+                return;
+            }
+            asleep = false;
+            spot.classList.remove("is-asleep");
+            lastPoked = Date.now();
+            play("trick-jump");
+            later(250, () => burst(effects, "star", 6));
+            speak(bubble, "Oh! I'm awake! Let's do maths! 😳", { ms: 2400 });
+        }
+
+        // ----- Hello! -----
         const hello = name ? `Hi, ${name}!` : "Hi there!";
         const lines = name
-            ? [[hello, true], ["Ready for today's practice?", false]]
-            : [[hello, true], ["I'm Hedgy, your maths buddy!", false], ["Press Start Learning and let's go!", false]];
+            ? [[hello, true], ["Ready for today's practice?", false], ["Click me for a trick! 👆", false]]
+            : [[hello, true], ["I'm Hedgy, your maths buddy!", false], ["Click me for a trick! 👆", false]];
 
-        // Wave once: he rocks hello while the 👋 in his bubble waves.
-        setTimeout(() => {
-            replay(spot, "is-waving", ["is-waving", "is-hopping"]);
+        play("intro-drop");           // he drops in from above...
+        later(500, () => dust(8));    // ...lands with a puff of dust
+        later(1100, () => {
+            play("intro-wave");       // ...and waves hello
             let delay = 0;
             lines.forEach(([text, hand]) => {
-                setTimeout(() => speak(bubble, text, { ms: 2600, hand }), delay);
+                later(delay, () => speak(bubble, text, { ms: 2600, hand }));
                 delay += 2700;
             });
-        }, 900);
-
-        // Click him for a hop and something new to say.
-        let last = "";
-        spot.addEventListener("click", () => {
-            let line = pick(CHAT);
-            while (line === last) {
-                line = pick(CHAT);
-            }
-            last = line;
-            replay(spot, "is-hopping", ["is-waving", "is-hopping"]);
-            burst(effects, "star", 6);
-            speak(bubble, line, { ms: 3000 });
         });
+        later(1800, blink);
+        later(9000, idle);
+
+        hero = {
+            spot,
+            isAsleep: () => asleep,
+            sleep,
+            wake,
+            stop() {
+                timers.forEach(clearTimeout);
+                timers.clear();
+            }
+        };
     }
+
+    // The home page Hedgy turns towards the mouse...
+    let tiltQueued = false;
+    let pointer = null;
+
+    function tilt() {
+        tiltQueued = false;
+        if (!hero || !hero.spot.isConnected || !pointer || reducedMotion()) {
+            return;
+        }
+        const box = hero.spot.getBoundingClientRect();
+        const x = (pointer.x - (box.left + box.width / 2)) / (box.width * 0.7);
+        const y = (pointer.y - (box.top + box.height / 2)) / (box.height * 0.7);
+        // Soft limit: turns quickly near him, then eases off towards ±1, so
+        // even with the mouse in a far corner he never turns flat like a card.
+        const soft = n => (n / (1 + Math.abs(n))).toFixed(3);
+        hero.spot.style.setProperty("--tx", soft(x));
+        hero.spot.style.setProperty("--ty", soft(y));
+    }
+
+    document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse") {
+            return;
+        }
+        pointer = { x: event.clientX, y: event.clientY };
+        if (!tiltQueued) {
+            tiltQueued = true;
+            requestAnimationFrame(tilt);
+        }
+    });
+
+    // ...wakes up when you do anything, and dozes off when you don't.
+    let heroActivity = Date.now();
+    ["pointermove", "keydown", "pointerdown", "scroll", "touchstart"].forEach(type => {
+        document.addEventListener(type, event => {
+            heroActivity = Date.now();
+            // (Clicking Hedgy himself wakes him through his own click handler)
+            const onHedgy = (type === "pointerdown" || type === "touchstart") && hero && hero.spot.contains(event.target);
+            if (hero && hero.isAsleep() && !onHedgy) {
+                hero.wake();
+            }
+        }, { passive: true });
+    });
+
+    setInterval(() => {
+        if (!hero) {
+            return;
+        }
+        if (!hero.spot.isConnected) {
+            hero.stop();
+            hero = null;
+            return;
+        }
+        if (!hero.isAsleep() && Date.now() - heroActivity > HERO_SLEEP_AFTER) {
+            hero.sleep();
+        }
+    }, 1000);
 
 
     // -----------------------------------------------------------------

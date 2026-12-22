@@ -281,16 +281,6 @@ main {
     justify-content: center;
 }
 
-.hero-picture img {
-    width: min(100%, 460px);
-    aspect-ratio: 600 / 680;
-    /* Soft round edge so the picture blends into the page */
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 78%, transparent 100%);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 78%, transparent 100%);
-    background: var(--blue-soft);
-    border-radius: 50%;
-}
-
 .hero-intro {
     color: var(--muted);
     font-size: 1.1rem;
@@ -909,10 +899,6 @@ code {
         justify-content: center;
     }
 
-    .hero-picture img {
-        width: min(70%, 320px);
-    }
-
     .site-header {
         justify-content: center;
     }
@@ -1020,11 +1006,6 @@ main > *:nth-child(2) { animation-delay: 0.08s; }
 main > *:nth-child(3) { animation-delay: 0.16s; }
 main > *:nth-child(4) { animation-delay: 0.24s; }
 main > *:nth-child(n+5) { animation-delay: 0.32s; }
-
-/* The hedgehog floats in a moment after the words */
-.hero-picture img {
-    animation: fade-up 0.9s var(--ease) 0.15s both;
-}
 
 /* Quiz: after the first question only the new question fades in */
 main > .is-next {
@@ -1422,10 +1403,14 @@ body.has-mascot main {
     animation: hedgy-piece-fly 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.piece-star {
+.piece-symbol {
     font-size: 22px;
+    font-weight: 900;
     line-height: 1;
 }
+
+.piece-heart { font-size: 26px; }
+.piece-note  { font-size: 30px; }
 
 .piece-confetti {
     width: 8px;
@@ -1450,28 +1435,349 @@ body.has-mascot main {
     100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), calc(var(--y) + 120px)) rotate(calc(var(--spin) * 2)); }
 }
 
-/* ----- Home page: the original picture waves and talks ----- */
+/* ----- Home page Hedgy (Hedgy.greet in js/mascot.js) -----
+   Layers, from the back:
+     .hh-stage   the soft blue circle behind him (drifts the other way to
+                 his tilt, so he looks like he's standing in front of it)
+     .hh-shadow  on the floor; shrinks when he jumps
+     .hh-figure  tricks, set by data-move="..." on .hero-hedgy
+     .hh-body    always breathing; perks up under the mouse
+     .hh-tilt    turns towards the mouse (--tx and --ty go from -1 to 1)
+     .hh-lid     an eyelid over his open eye, for blinking and sleeping
+   ------------------------------------------------------------------ */
 
 .hero-picture {
     position: relative;
 }
 
 .hero-hedgy {
+    --tx: 0;
+    --ty: 0;
+    position: relative;
     width: min(100%, 460px);
+    aspect-ratio: 590 / 657;
     cursor: pointer;
-    transform-origin: 50% 90%;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
-.hero-hedgy img {
+.hero-hedgy:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 8px;
+    border-radius: 32px;
+}
+
+.hh-stage {
+    position: absolute;
+    inset: -2% -6% -1%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--blue-soft) 76%, rgba(219, 232, 253, 0) 100%);
+    transform: translate(calc(var(--tx) * -14px), calc(var(--ty) * -8px));
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: fade-up 0.9s var(--ease) both;
+}
+
+.hh-shadow {
+    position: absolute;
+    left: 18%;
+    right: 14%;
+    bottom: -1%;
+    height: 6%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(40, 120, 239, 0.35), rgba(40, 120, 239, 0) 70%);
+    transform-origin: 50% 50%;
+    translate: calc(var(--tx) * -10px) 0;      /* falls away from the mouse */
+    transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hh-figure {
+    position: relative;
+    z-index: 1;
+    transform-origin: 50% 100%;
+}
+
+.hh-body {
+    transform-origin: 50% 100%;
+    animation: hedgy-breathe 3.2s ease-in-out infinite;
+    transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.5s;
+}
+
+.hero-hedgy:hover .hh-body {
+    scale: 1.04;
+}
+
+/* Only a small 3D turn (a flat picture turned far looks like cardboard).
+   Most of the "looking at you" comes from leaning and shifting instead. */
+.hh-tilt {
+    position: relative;
+    transform-origin: 50% 85%;
+    transform: perspective(1200px)
+               translate(calc(var(--tx) * 12px), calc(var(--ty) * 4px))
+               rotate(calc(var(--tx) * 3deg))
+               rotateY(calc(var(--tx) * 8deg))
+               rotateX(calc(var(--ty) * -4deg));
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A soft shadow on the side away from the mouse makes him look solid */
+.hh-tilt img {
+    display: block;
     width: 100%;
+    pointer-events: none;
+    filter: drop-shadow(calc(var(--tx) * -10px) 10px 12px rgba(30, 90, 170, 0.18));
+    transition: filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Waving hello: he rocks side to side, like a happy wave */
-.hero-hedgy.is-waving {
-    animation: hedgy-hello 1.8s ease-in-out;
+/* The eyelid sits exactly over his open eye in hedgehog-cutout.png.
+   Folded up it's invisible; down, it's a closed eye with a lash line. */
+.hh-lid {
+    position: absolute;
+    left: 41.2%;
+    top: 33.5%;
+    width: 9.2%;
+    height: 9.8%;
+    border-radius: 50%;
+    background: #fdd9b2;
+    border-bottom: 5px solid #4a2522;
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.6s ease-in-out;
 }
 
+.is-blinking .hh-lid {
+    animation: hh-blink 0.22s ease-in-out;
+}
+
+@keyframes hh-blink {
+    0%, 100% { transform: scaleY(0); }
+    45%, 55% { transform: scaleY(1); }
+}
+
+/* ----- Asleep and dizzy ----- */
+
+.is-asleep .hh-lid {
+    transform: scaleY(1);
+}
+
+.is-asleep .hh-body {
+    animation: hedgy-snooze 3.6s ease-in-out infinite;
+    filter: brightness(0.94) saturate(0.85);
+}
+
+.hero-hedgy .hedgy-zzz {
+    right: 14%;
+    top: 6%;
+    font-size: 1.6rem;
+}
+
+.is-asleep .hedgy-zzz {
+    display: block;
+}
+
+.hero-hedgy .hedgy-orbit {
+    left: 47%;
+    top: 4%;
+    font-size: 28px;
+}
+
+.is-dizzy .hedgy-orbit {
+    display: block;
+}
+
+.hero-hedgy .hedgy-orbit span {
+    animation-name: hh-orbit;
+}
+
+@keyframes hh-orbit {           /* a wider orbit for the bigger Hedgy */
+    0%   { transform: translate(-70px, 0) scale(0.8); }
+    25%  { transform: translate(0, 16px) scale(1.2); }
+    50%  { transform: translate(70px, 0) scale(0.8); }
+    75%  { transform: translate(0, -16px) scale(0.55); opacity: 0.6; }
+    100% { transform: translate(-70px, 0) scale(0.8); }
+}
+
+/* ----- Moves -----
+   Each one is the figure's animation plus, for jumps, the shadow's. */
+
+[data-move="intro-drop"]   .hh-figure { animation: hh-drop 0.95s both; }
+[data-move="intro-wave"]   .hh-figure { animation: hedgy-hello 1.8s ease-in-out; transform-origin: 50% 90%; }
+[data-move="trick-jump"]   .hh-figure { animation: hh-jump 1s ease-in-out; }
+[data-move="trick-flip"]   .hh-figure { animation: hh-flip 1.2s ease-in-out; transform-origin: 50% 55%; }
+[data-move="trick-roll"]   .hh-figure { animation: hh-roll 2.2s ease-in-out; transform-origin: 50% 60%; }
+[data-move="trick-spin"]   .hh-figure { animation: hh-spin 1.1s ease-in-out; }
+[data-move="trick-dance"]  .hh-figure { animation: hh-dance 2.4s ease-in-out; }
+[data-move="trick-jelly"]  .hh-figure { animation: hh-jelly 1s ease-out; }
+[data-move="trick-dizzy"]  .hh-figure { animation: hh-dizzy 2.6s ease-in-out; }
+[data-move="idle-look"]    .hh-figure { animation: hh-look 2.6s ease-in-out; transform-origin: 50% 80%; }
+[data-move="idle-hop"]     .hh-figure { animation: hh-hop 0.7s ease-out; }
+[data-move="idle-wiggle"]  .hh-figure { animation: hh-wiggle 0.9s ease-in-out; }
+[data-move="idle-stretch"] .hh-figure { animation: hh-stretch 1.6s ease-in-out; }
+[data-move="idle-peek"]    .hh-figure { animation: hh-peek 2.4s ease-in-out; }
+
+[data-move="intro-drop"]  .hh-shadow { animation: hh-shadow-drop 0.95s both; }
+[data-move="trick-jump"]  .hh-shadow { animation: hh-shadow-jump 1s ease-in-out; }
+[data-move="trick-flip"]  .hh-shadow { animation: hh-shadow-jump 1.2s ease-in-out; }
+[data-move="trick-roll"]  .hh-shadow { animation: hh-shadow-roll 2.2s ease-in-out; }
+[data-move="trick-spin"]  .hh-shadow { animation: hh-shadow-jump 1.1s ease-in-out; }
+[data-move="idle-hop"]    .hh-shadow { animation: hh-shadow-jump 0.7s ease-out; }
+
+/* Falls in from above, squashes on landing, springs back */
+@keyframes hh-drop {
+    0%   { opacity: 0; transform: translateY(-90%) scale(0.9, 1.12); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+    12%  { opacity: 1; }
+    52%  { transform: translateY(0) scale(0.92, 1.1); animation-timing-function: ease-out; }
+    62%  { transform: translateY(0) scale(1.14, 0.84); }
+    76%  { transform: translateY(-7%) scale(0.96, 1.05); animation-timing-function: ease-in; }
+    88%  { transform: translateY(0) scale(1.04, 0.96); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes hh-shadow-drop {
+    0%   { opacity: 0; transform: scale(0.2); }
+    52%  { opacity: 1; transform: scale(1); }
+    62%  { transform: scale(1.15, 1); }
+    76%  { transform: scale(0.85); }
+    100% { opacity: 1; transform: none; }
+}
+
+/* Crouch, big jump, squash on landing */
+@keyframes hh-jump {
+    0%   { transform: none; }
+    18%  { transform: scale(1.12, 0.85); }
+    42%  { transform: translateY(-32%) scale(0.92, 1.1); }
+    55%  { transform: translateY(-36%) scale(1, 1); }
+    78%  { transform: translateY(0) scale(1.1, 0.88); }
+    90%  { transform: scale(0.97, 1.03); }
+    100% { transform: none; }
+}
+
+/* A full backflip in the air */
+@keyframes hh-flip {
+    0%   { transform: none; }
+    15%  { transform: scale(1.1, 0.86); }
+    32%  { transform: translateY(-28%) rotate(-80deg); }
+    50%  { transform: translateY(-36%) rotate(-200deg); }
+    68%  { transform: translateY(-16%) rotate(-330deg); }
+    80%  { transform: translateY(0) rotate(-360deg) scale(1.1, 0.88); }
+    92%  { transform: rotate(-360deg) scale(0.97, 1.03); }
+    100% { transform: rotate(-360deg); }
+}
+
+/* Curls up into a ball, rolls right, rolls back past the middle, unrolls */
+@keyframes hh-roll {
+    0%   { transform: none; }
+    12%  { transform: scale(0.72, 0.66); }
+    38%  { transform: translateX(34%) rotate(360deg) scale(0.72, 0.68); }
+    70%  { transform: translateX(-26%) rotate(-200deg) scale(0.72, 0.68); }
+    86%  { transform: translateX(0) rotate(0deg) scale(0.72, 0.68); }
+    93%  { transform: scale(1.08, 0.94); }
+    100% { transform: none; }
+}
+
+@keyframes hh-shadow-roll {
+    0%, 100% { transform: none; }
+    12%      { transform: scale(0.7); }
+    38%      { transform: translateX(34%) scale(0.7); }
+    70%      { transform: translateX(-26%) scale(0.7); }
+    86%      { transform: scale(0.7); }
+}
+
+/* Spins round like a coin while hopping */
+@keyframes hh-spin {
+    0%   { transform: perspective(900px); }
+    15%  { transform: perspective(900px) scale(1.08, 0.9); }
+    50%  { transform: perspective(900px) translateY(-18%) rotateY(360deg); }
+    85%  { transform: perspective(900px) translateY(0) rotateY(720deg) scale(1.06, 0.94); }
+    100% { transform: perspective(900px) rotateY(720deg); }
+}
+
+/* Side-to-side bopping */
+@keyframes hh-dance {
+    0%, 100% { transform: none; }
+    8%   { transform: translate(-4%, -5%) rotate(-10deg); }
+    16%  { transform: scale(1.06, 0.94); }
+    25%  { transform: translate(4%, -5%) rotate(10deg); }
+    33%  { transform: scale(1.06, 0.94); }
+    42%  { transform: translate(-4%, -5%) rotate(-10deg); }
+    50%  { transform: scale(1.06, 0.94); }
+    58%  { transform: translate(4%, -5%) rotate(10deg); }
+    66%  { transform: scale(1.06, 0.94); }
+    75%  { transform: translateY(-10%) rotate(-6deg) scale(0.96, 1.06); }
+    83%  { transform: translateY(-10%) rotate(6deg) scale(0.96, 1.06); }
+    92%  { transform: scale(1.08, 0.92); }
+}
+
+/* Wobbles like jelly */
+@keyframes hh-jelly {
+    0%   { transform: none; }
+    15%  { transform: scale(1.25, 0.75); }
+    30%  { transform: scale(0.8, 1.2); }
+    45%  { transform: scale(1.12, 0.88); }
+    60%  { transform: scale(0.94, 1.06); }
+    75%  { transform: scale(1.03, 0.97); }
+    100% { transform: none; }
+}
+
+/* Staggers about after too many tricks */
+@keyframes hh-dizzy {
+    0%, 100% { transform: none; }
+    15%  { transform: translateX(-3%) rotate(-8deg); }
+    30%  { transform: translateX(3%) rotate(7deg); }
+    45%  { transform: translateX(-3%) rotate(-7deg); }
+    60%  { transform: translateX(2%) rotate(6deg); }
+    75%  { transform: translateX(-1%) rotate(-4deg); }
+    90%  { transform: rotate(2deg); }
+}
+
+/* Looks one way, then the other */
+@keyframes hh-look {
+    0%, 100% { transform: none; }
+    15%, 40% { transform: rotate(-7deg); }
+    55%, 80% { transform: rotate(7deg); }
+}
+
+@keyframes hh-hop {
+    0%   { transform: none; }
+    20%  { transform: scale(1.06, 0.93); }
+    45%  { transform: translateY(-9%) scale(0.97, 1.04); }
+    75%  { transform: translateY(0) scale(1.05, 0.95); }
+    100% { transform: none; }
+}
+
+/* Ruffles his spines */
+@keyframes hh-wiggle {
+    0%, 100% { transform: none; }
+    12%  { transform: rotate(-4deg); }
+    25%  { transform: rotate(4deg); }
+    37%  { transform: rotate(-4deg); }
+    50%  { transform: rotate(3deg); }
+    62%  { transform: rotate(-2deg); }
+    75%  { transform: rotate(1deg); }
+}
+
+/* A big stretch upwards */
+@keyframes hh-stretch {
+    0%, 100% { transform: none; }
+    30%, 55% { transform: scale(0.93, 1.1); }
+    70%      { transform: scale(1.06, 0.95); }
+    85%      { transform: scale(0.99, 1.01); }
+}
+
+/* Leans over to have a look at the words */
+@keyframes hh-peek {
+    0%, 100% { transform: none; }
+    25%, 65% { transform: translateX(-5%) rotate(-9deg); }
+    80%      { transform: translateX(1%) rotate(2deg); }
+}
+
+@keyframes hh-shadow-jump {
+    0%, 100% { transform: none; opacity: 1; }
+    18%      { transform: scale(1.1, 1); }
+    50%      { transform: scale(0.55); opacity: 0.45; }
+    78%      { transform: scale(1.12, 1); opacity: 1; }
+}
+
+/* He rocks hello when the page opens */
 @keyframes hedgy-hello {
     0%, 100% { transform: none; }
     10%      { transform: translateY(-10px) scale(1.02); }
@@ -1482,16 +1788,24 @@ body.has-mascot main {
     85%      { transform: rotate(-1deg); }
 }
 
-.hero-hedgy.is-hopping {
-    animation: hedgy-hero-hop 0.7s ease-out;
+/* Dust puffs by his feet */
+.hero-picture .hero-hedgy .hh-feet {
+    top: auto;
+    bottom: 3%;
 }
 
-@keyframes hedgy-hero-hop {
-    0%   { transform: none; }
-    15%  { transform: scale(1.04, 0.95); }
-    45%  { transform: translateY(-22px) scale(0.98, 1.03); }
-    75%  { transform: translateY(0) scale(1.03, 0.97); }
-    100% { transform: none; }
+.piece-dust {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    background: var(--colour);
+    animation: hh-dust 0.75s ease-out both;
+}
+
+@keyframes hh-dust {
+    0%   { opacity: 0.9; transform: translate(0, 0) scale(0.4); }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.7); }
 }
 
 /* His bubble sits up by his head, pointing down at him */

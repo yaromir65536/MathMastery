@@ -271,10 +271,8 @@ async function renderHome(myPage) {
                 </div>
             </div>
             <div class="hero-picture">
-                <!-- js/mascot.js makes Hedgy wave and talk (click him for more) -->
-                <div class="hero-hedgy" id="hero-hedgy">
-                    <img src="assets/hedgehog.png" alt="Hedgy, a happy hedgehog holding a red apple">
-                </div>
+                <!-- js/mascot.js draws Hedgy in here and makes him move (click him for tricks) -->
+                <div class="hero-hedgy" id="hero-hedgy"></div>
             </div>
         </section>
 
