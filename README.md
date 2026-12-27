@@ -1,6 +1,6 @@
 # MathsMastery
 
-A maths learning website: four topics, three levels each, accounts and progress tracking.
+A maths learning website: 19 topics, three levels each, accounts and progress tracking.
 Built with plain HTML, CSS and JavaScript, plus a small Python server and an SQLite database.
 Nothing needs to be installed — Python 3 and SQLite come with macOS and Linux.
 
@@ -30,7 +30,7 @@ python3 backend/server.py make-admin their@email.com
 | Folder | What's in it |
 |---|---|
 | `public/` | The website the browser downloads: `index.html`, `style.css`, `js/`, `assets/` |
-| `backend/` | The Python server: `server.py` (web server and API), `database.py` (SQLite), `security.py` (passwords and logins), `answers.py` (checking answers), `seed.json` (starter exercises) |
+| `backend/` | The Python server: `server.py` (web server and API), `database.py` (SQLite), `security.py` (passwords and logins), `answers.py` (checking answers), `seed.json` (starter exercises), `make_questions.py` (generates most of the exercises in `seed.json`) |
 | `data/` | The database file. Not saved in git |
 | `docs/` | The design document |
 
@@ -47,11 +47,13 @@ in `public/js/api.js`).
 | Method and address | What it does |
 |---|---|
 | `GET /api/me` | Who is logged in |
-| `POST /api/signup` | Create an account `{name, email, password}` |
+| `POST /api/signup` | Create an account `{name, email, password, age, grade}` |
 | `POST /api/login` | Log in `{email, password}` |
 | `POST /api/logout` | Log out |
 | `GET /api/topics` | List the topics |
-| `GET /api/exercises?topic=algebra&difficulty=2` | 5 random exercises, without their answers. Needs a login, and the level must be unlocked |
+| `GET /api/exercises?topic=algebra&difficulty=2` | 15 random exercises (`QUIZ_LENGTH` in `backend/server.py`), without their answers. Needs a login, and the level must be unlocked |
 | `POST /api/answer` | Check and save an answer `{exerciseId, answer}`. Needs a login |
+| `POST /api/placement/start` | Start a placement quiz to skip ahead `{topic, difficulty}`. Needs a login, and a grade above the topic's level |
+| `POST /api/placement/finish` | Mark a placement quiz `{testId}`. 8 out of 10 passes (`PLACEMENT_PASS` in `backend/server.py`) |
 | `GET /api/progress` | The logged-in user's XP, and results and levels per topic |
 | `DELETE /api/progress` | Delete the logged-in user's results |
