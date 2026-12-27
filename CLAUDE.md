@@ -11,3 +11,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Language
+
+Everything that goes into the repository or reaches an audience is in English: code, comments, documents, commit messages, issues, PRs, script output and UI text. Conversation during development, and local documents that are not committed, can be in any language.
